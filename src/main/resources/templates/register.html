@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ParQHub - User Registration</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://kit.fontawesome.com/4ad8d5ae3f.js" crossorigin="anonymous"></script>
+  <!-- Depois -->
+<script src="https://cdn.tailwindcss.com" integrity="sha384-..." crossorigin="anonymous"></script>
+<script src="https://kit.fontawesome.com/4ad8d5ae3f.js" integrity="sha384-..." crossorigin="anonymous"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -255,6 +255,29 @@
 <script>
     let vehicleCount = 1;
 
+    // Depois
+    function createVehicleCard(index) {
+        const card = document.createElement('div');
+        card.className = 'vehicle-entry vehicle-card p-6 rounded-lg';
+        card.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="vehicleNo-${index}" class="block text-sm font-medium text-orange-200 mb-2">Vehicle Number *</label>
+                    <input type="text" id="vehicleNo-${index}" name="vehicles[${index}].vehicleNo" required
+                           class="form-input w-full p-3 rounded-lg focus:outline-none"
+                           placeholder="Enter vehicle number">
+                </div>
+                ...
+            </div>
+        `;
+        return card;
+    }
+
+    document.getElementById('add-vehicle').addEventListener('click', () => {
+        const container = document.getElementById('vehicle-container');
+        container.appendChild(createVehicleCard(vehicleCount));
+        vehicleCount++;
+    });
     document.getElementById('add-vehicle').addEventListener('click', () => {
         const container = document.getElementById('vehicle-container');
         const template = `
@@ -304,9 +327,38 @@
         vehicleCount++;
 
         // Show remove buttons for all vehicle entries except the first
+        // Depois
+    function reindexVehicles() {
+        document.querySelectorAll('.vehicle-entry').forEach((entry, index) => {
+            const fields = [
+                { selector: 'input[name$="vehicleNo"]', prop: 'vehicleNo' },
+                { selector: 'select[name$="vehicleType"]', prop: 'vehicleType' },
+                { selector: 'input[name$="brand"]', prop: 'brand' },
+                { selector: 'input[name$="model"]', prop: 'model' },
+                { selector: 'input[name$="color"]', prop: 'color' }
+            ];
+            fields.forEach(({ selector, prop }) => {
+                const el = entry.querySelector(selector);
+                if (el) {
+                    el.name = `vehicles[${index}].${prop}`;
+                    el.id = `${prop}-${index}`;
+                    const label = entry.querySelector(`label[for^="${prop}-"]`);
+                    if (label) label.htmlFor = el.id;
+                }
+            });
+        });
+
         document.querySelectorAll('.remove-vehicle').forEach((button, index) => {
             button.style.display = index === 0 ? 'none' : 'flex';
         });
+    }
+
+    document.getElementById('vehicle-container').addEventListener('click', (event) => {
+        const removeBtn = event.target.closest('.remove-vehicle');
+        if (!removeBtn) return;
+        removeBtn.closest('.vehicle-entry').remove();
+        reindexVehicles();
+    });
 
         // Add event listeners for remove buttons
         document.querySelectorAll('.remove-vehicle').forEach(button => {
